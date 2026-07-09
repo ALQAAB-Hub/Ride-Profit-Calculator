@@ -1,0 +1,1175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Ride Profit Calculator • InDrive Style</title>
+    <meta name="description" content="InDrive Style Ride Profit Calculator - Fayde ya Nuqsan ka Hisaab">
+    <meta name="theme-color" content="#FF5A1F">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Ride Profit">
+    <link rel="icon" href="data:,">
+    <link rel="apple-touch-icon" href="icon-192.png">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="manifest" href="manifest.json">
+    <style>
+        :root {
+            --primary: #FF5A1F;
+            --primary-dark: #E04E15;
+            --primary-light: #FFF1EB;
+            --primary-glow: rgba(255, 90, 31, 0.2);
+            --bg: #FFFAF7;
+            --bg-secondary: #FFF5F0;
+            --card-bg: #FFFFFF;
+            --text: #1A1A2E;
+            --text-secondary: #5A5A6E;
+            --text-light: #8B8B9E;
+            --border: #F0E4DE;
+            --success: #10B981;
+            --success-bg: #ECFDF5;
+            --success-border: #A7F3D0;
+            --danger: #EF4444;
+            --danger-bg: #FEF2F2;
+            --danger-border: #FECACA;
+            --warning: #F59E0B;
+            --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.04), 0 1px 2px rgba(0, 0, 0, 0.03);
+            --shadow: 0 4px 20px rgba(255, 90, 31, 0.07), 0 2px 8px rgba(0, 0, 0, 0.04);
+            --shadow-lg: 0 12px 40px rgba(255, 90, 31, 0.10), 0 4px 16px rgba(0, 0, 0, 0.05);
+            --radius-sm: 10px;
+            --radius: 16px;
+            --radius-lg: 20px;
+            --transition: 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+            --font: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, 'Helvetica Neue', sans-serif;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: var(--font);
+            background: linear-gradient(170deg, #FFF8F4 0%, #FFF3EC 25%, #FFFAF7 50%, #FFF5F0 75%, #FFF8F4 100%);
+            background-attachment: fixed;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            padding: 16px;
+            color: var(--text);
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            background:
+                radial-gradient(ellipse at 20% 20%, rgba(255, 90, 31, 0.03) 0%, transparent 60%),
+                radial-gradient(ellipse at 80% 60%, rgba(255, 140, 66, 0.03) 0%, transparent 55%),
+                radial-gradient(ellipse at 50% 90%, rgba(255, 90, 31, 0.02) 0%, transparent 50%);
+        }
+
+        .app-container {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            max-width: 520px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            padding-bottom: 24px;
+        }
+
+        /* ── Header ─────────────────────── */
+        .app-header {
+            text-align: center;
+            padding: 20px 16px 8px;
+        }
+        .app-header .logo-icon {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 64px;
+            height: 64px;
+            background: linear-gradient(135deg, #FF5A1F 0%, #FF7B3D 50%, #FF5A1F 100%);
+            border-radius: 20px;
+            font-size: 32px;
+            color: #fff;
+            box-shadow: 0 8px 28px rgba(255, 90, 31, 0.30);
+            margin-bottom: 10px;
+            animation: logoPulse 3s ease-in-out infinite;
+        }
+        @keyframes logoPulse {
+            0%,
+            100% {
+                box-shadow: 0 8px 28px rgba(255, 90, 31, 0.30);
+            }
+            50% {
+                box-shadow: 0 12px 36px rgba(255, 90, 31, 0.45);
+            }
+        }
+        .app-header h1 {
+            font-size: 1.6rem;
+            font-weight: 700;
+            color: var(--text);
+            letter-spacing: -0.3px;
+            margin: 0;
+        }
+        .app-header .subtitle {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            margin-top: 2px;
+            font-weight: 500;
+        }
+
+        /* ── Cards ──────────────────────── */
+        .card {
+            background: var(--card-bg);
+            border-radius: var(--radius-lg);
+            padding: 18px 20px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+            transition: var(--transition);
+        }
+        .card:hover {
+            box-shadow: var(--shadow-lg);
+        }
+        .card-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 14px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid var(--border);
+        }
+        .card-header .card-icon {
+            width: 38px;
+            height: 38px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 17px;
+            flex-shrink: 0;
+        }
+        .card-icon.settings-icon {
+            background: #FFF1EB;
+            color: #FF5A1F;
+        }
+        .card-icon.ride-icon {
+            background: #EEF2FF;
+            color: #4F46E5;
+        }
+        .card-icon.result-icon {
+            background: #ECFDF5;
+            color: #10B981;
+        }
+        .card-header h3 {
+            font-size: 1rem;
+            font-weight: 650;
+            color: var(--text);
+            letter-spacing: -0.2px;
+        }
+        .card-header .badge {
+            font-size: 0.7rem;
+            background: var(--primary-light);
+            color: var(--primary-dark);
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-weight: 600;
+            letter-spacing: 0.3px;
+            margin-left: auto;
+        }
+
+        /* ── Form Elements ──────────────── */
+        .form-row {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .form-group {
+            flex: 1;
+            min-width: 130px;
+            margin-bottom: 8px;
+        }
+        .form-group.full-width {
+            flex: 1 1 100%;
+            min-width: 100%;
+        }
+        .form-group label {
+            display: block;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            margin-bottom: 5px;
+            letter-spacing: 0.2px;
+            text-transform: uppercase;
+        }
+        .form-group input {
+            width: 100%;
+            padding: 12px 14px;
+            border: 2px solid var(--border);
+            border-radius: var(--radius-sm);
+            font-size: 1rem;
+            font-family: var(--font);
+            font-weight: 500;
+            color: var(--text);
+            background: #FAFAFB;
+            transition: var(--transition);
+            outline: none;
+            -webkit-appearance: none;
+            appearance: none;
+        }
+        .form-group input:focus {
+            border-color: var(--primary);
+            background: #fff;
+            box-shadow: 0 0 0 4px var(--primary-glow);
+        }
+        .form-group input::placeholder {
+            color: #C5C5D2;
+            font-weight: 400;
+            font-size: 0.9rem;
+        }
+        .form-group input.input-highlight {
+            border-color: #FFD4C0;
+            background: #FFFDFC;
+        }
+        .form-group input.input-highlight:focus {
+            border-color: var(--primary);
+            background: #fff;
+        }
+        .input-with-icon {
+            position: relative;
+        }
+        .input-with-icon input {
+            padding-left: 40px;
+        }
+        .input-with-icon .input-icon {
+            position: absolute;
+            left: 13px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 15px;
+            color: #B0B0C0;
+            pointer-events: none;
+            transition: var(--transition);
+        }
+        .input-with-icon input:focus~.input-icon,
+        .input-with-icon input:focus+.input-icon {
+            color: var(--primary);
+        }
+
+        /* ── Buttons ───────────────────── */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            font-family: var(--font);
+            font-weight: 650;
+            font-size: 1rem;
+            padding: 14px 24px;
+            border-radius: var(--radius);
+            cursor: pointer;
+            transition: var(--transition);
+            border: none;
+            outline: none;
+            letter-spacing: 0.2px;
+            text-decoration: none;
+            white-space: nowrap;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+        .btn:active {
+            transform: scale(0.97);
+        }
+        .btn-calculate {
+            width: 100%;
+            background: linear-gradient(135deg, #FF5A1F 0%, #FF6B2F 50%, #FF7B3D 100%);
+            color: #fff;
+            font-size: 1.1rem;
+            font-weight: 700;
+            padding: 16px 24px;
+            border-radius: var(--radius);
+            box-shadow: 0 6px 24px rgba(255, 90, 31, 0.30);
+            letter-spacing: 0.4px;
+            position: relative;
+            overflow: hidden;
+        }
+        .btn-calculate:hover {
+            box-shadow: 0 10px 32px rgba(255, 90, 31, 0.40);
+            transform: translateY(-1px);
+        }
+        .btn-calculate:active {
+            transform: scale(0.98) translateY(0);
+            box-shadow: 0 4px 16px rgba(255, 90, 31, 0.25);
+        }
+        .btn-calculate::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.2) 0%, transparent 60%);
+            opacity: 0;
+            transition: opacity 0.4s;
+        }
+        .btn-calculate:hover::after {
+            opacity: 1;
+        }
+        .btn-outline {
+            width: 100%;
+            background: #fff;
+            color: var(--danger);
+            border: 2px solid #FECACA;
+            font-weight: 600;
+            font-size: 0.9rem;
+            padding: 12px 20px;
+            border-radius: var(--radius);
+        }
+        .btn-outline:hover {
+            background: var(--danger-bg);
+            border-color: var(--danger);
+            box-shadow: 0 4px 16px rgba(239, 68, 68, 0.10);
+        }
+
+        /* ── Results Card ──────────────── */
+        .results-card {
+            display: none;
+            overflow: hidden;
+            animation: fadeSlideIn 0.4s ease-out;
+        }
+        .results-card.show {
+            display: block;
+        }
+        .results-card.profit {
+            border-left: 5px solid var(--success);
+            background: linear-gradient(135deg, #ffffff 0%, #fafffe 100%);
+        }
+        .results-card.loss {
+            border-left: 5px solid var(--danger);
+            background: linear-gradient(135deg, #ffffff 0%, #fffafa 100%);
+        }
+        @keyframes fadeSlideIn {
+            from {
+                opacity: 0;
+                transform: translateY(16px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        .result-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px dashed #f0f0f0;
+        }
+        .result-row:last-child {
+            border-bottom: none;
+            padding-bottom: 0;
+        }
+        .result-row .result-label {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 7px;
+        }
+        .result-row .result-label i {
+            width: 20px;
+            text-align: center;
+            font-size: 13px;
+        }
+        .result-row .result-value {
+            font-weight: 700;
+            font-size: 1rem;
+            color: var(--text);
+        }
+        .result-row .result-value.negative {
+            color: var(--danger);
+        }
+        .result-row .result-value.positive {
+            color: var(--success);
+        }
+
+        /* ── Highlighted Net Profit Row ── */
+        .result-row.net-profit-highlight {
+            background: #FFFDFB;
+            border: 2px solid #FDE8D0;
+            border-radius: var(--radius-sm);
+            padding: 14px 16px;
+            margin: 8px 0;
+            border-bottom: 2px solid #FDE8D0;
+        }
+        .result-row.net-profit-highlight .result-label {
+            font-size: 1rem;
+            font-weight: 700;
+            color: var(--text);
+        }
+        .result-row.net-profit-highlight .result-value {
+            font-size: 1.2rem;
+            font-weight: 800;
+        }
+        .results-card.profit .result-row.net-profit-highlight {
+            background: #f9fefb;
+            border-color: #A7F3D0;
+        }
+        .results-card.loss .result-row.net-profit-highlight {
+            background: #fffcfc;
+            border-color: #FECACA;
+        }
+
+        /* Per KM row - normal size */
+        .result-row.per-km-row .result-label {
+            font-size: 0.85rem;
+            font-weight: 500;
+            color: var(--text-secondary);
+        }
+        .result-row.per-km-row .result-value {
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+
+        .result-verdict {
+            text-align: center;
+            padding: 14px 16px;
+            margin-top: 10px;
+            border-radius: var(--radius-sm);
+            font-weight: 700;
+            font-size: 1.05rem;
+            letter-spacing: 0.3px;
+        }
+        .result-verdict.profit-verdict {
+            background: var(--success-bg);
+            color: #065F46;
+            border: 2px solid var(--success-border);
+        }
+        .result-verdict.loss-verdict {
+            background: var(--danger-bg);
+            color: #991B1B;
+            border: 2px solid var(--danger-border);
+        }
+        .result-verdict .verdict-emoji {
+            font-size: 1.6rem;
+            display: block;
+            margin-bottom: 4px;
+        }
+
+        /* ── Fuel Info Note ────────────── */
+        .fuel-info-note {
+            text-align: center;
+            padding: 10px 16px;
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            font-weight: 500;
+            background: #FFFDFB;
+            border-radius: var(--radius-sm);
+            border: 1px dashed #FDE8D0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+        .fuel-info-note i {
+            color: #F59E0B;
+            font-size: 14px;
+        }
+
+        /* ── Clear Button Area ─────────── */
+        .clear-section {
+            text-align: center;
+            padding: 4px 0;
+        }
+
+        /* ── Footer ────────────────────── */
+        .app-footer {
+            text-align: center;
+            padding: 16px 8px 4px;
+            color: var(--text-light);
+            font-size: 0.78rem;
+            line-height: 1.7;
+        }
+        .app-footer strong {
+            color: var(--text-secondary);
+            font-weight: 600;
+        }
+        .app-footer .footer-dot {
+            display: inline-block;
+            width: 5px;
+            height: 5px;
+            background: var(--primary);
+            border-radius: 50%;
+            margin: 0 6px;
+            vertical-align: middle;
+            animation: dotBlink 2s ease-in-out infinite;
+        }
+        @keyframes dotBlink {
+            0%,
+            100% {
+                opacity: 0.4;
+            }
+            50% {
+                opacity: 1;
+            }
+        }
+
+        /* ── Install Banner ────────────── */
+        .install-banner {
+            display: none;
+            background: #1A1A2E;
+            color: #fff;
+            padding: 12px 18px;
+            border-radius: var(--radius);
+            text-align: center;
+            font-weight: 600;
+            font-size: 0.9rem;
+            cursor: pointer;
+            gap: 10px;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition);
+        }
+        .install-banner.show {
+            display: flex;
+        }
+        .install-banner:hover {
+            background: #2A2A3E;
+        }
+        .install-banner i {
+            font-size: 18px;
+        }
+
+        /* ── Toast ─────────────────────── */
+        .toast {
+            position: fixed;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%) translateY(120px);
+            background: #1A1A2E;
+            color: #fff;
+            padding: 12px 22px;
+            border-radius: 30px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            z-index: 1000;
+            pointer-events: none;
+            transition: transform 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.25);
+            letter-spacing: 0.2px;
+        }
+        .toast.show {
+            transform: translateX(-50%) translateY(0);
+        }
+
+        /* ── Responsive ────────────────── */
+        @media (max-width: 420px) {
+            .app-container {
+                gap: 12px;
+                padding-bottom: 16px;
+            }
+            .card {
+                padding: 14px 14px;
+                border-radius: var(--radius);
+            }
+            .app-header h1 {
+                font-size: 1.35rem;
+            }
+            .app-header .logo-icon {
+                width: 52px;
+                height: 52px;
+                font-size: 26px;
+                border-radius: 16px;
+            }
+            .form-group input {
+                padding: 10px 12px;
+                font-size: 0.95rem;
+            }
+            .input-with-icon input {
+                padding-left: 36px;
+            }
+            .btn-calculate {
+                font-size: 1rem;
+                padding: 14px 20px;
+            }
+            .form-row {
+                gap: 8px;
+            }
+            .form-group {
+                min-width: 100%;
+                margin-bottom: 6px;
+            }
+            .result-row.net-profit-highlight .result-value {
+                font-size: 1.05rem;
+            }
+            .result-row.net-profit-highlight {
+                padding: 10px 12px;
+            }
+        }
+        @media (min-width: 421px) and (max-width: 600px) {
+            .form-group {
+                min-width: 120px;
+            }
+            .form-row {
+                gap: 10px;
+            }
+        }
+        @media (min-width: 768px) {
+            body {
+                padding: 24px;
+                align-items: center;
+            }
+            .app-container {
+                max-width: 560px;
+                gap: 18px;
+            }
+            .card {
+                padding: 22px 26px;
+            }
+            .form-group {
+                min-width: 140px;
+            }
+        }
+        @media (min-width: 1024px) {
+            .app-container {
+                max-width: 600px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="logo-icon">🛵</div>
+            <h1>Ride Profit Calculator</h1>
+            <p class="subtitle">InDrive Style • Fayde ya Nuqsan ka Hisaab</p>
+        </header>
+
+        <!-- Install Banner (PWA) -->
+        <div class="install-banner" id="installBanner" onclick="installPWA()">
+            <i class="fas fa-download"></i> 📲 App Install Karein • Offline Use ke Liye
+        </div>
+
+        <!-- Settings Card: Bike Average + Petrol Price + Commission (Sab Persisted) -->
+        <div class="card" id="settingsCard">
+            <div class="card-header">
+                <div class="card-icon settings-icon"><i class="fas fa-cog"></i></div>
+                <h3>⚙️ Settings</h3>
+                <span class="badge">💾 Auto Save</span>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>⛽ Bike Average (KM/L)</label>
+                    <div class="input-with-icon">
+                        <i class="fas fa-tachometer-alt input-icon"></i>
+                        <input type="number" id="bikeAverage" placeholder="e.g. 45" min="1" step="0.1" class="input-highlight">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>💰 Petrol Price (per Liter)</label>
+                    <div class="input-with-icon">
+                        <i class="fas fa-gas-pump input-icon"></i>
+                        <input type="number" id="petrolPrice" placeholder="e.g. 260" min="1" step="0.01" class="input-highlight">
+                    </div>
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group full-width">
+                    <label>📊 InDrive Commission (%)</label>
+                    <div class="input-with-icon">
+                        <i class="fas fa-percent input-icon"></i>
+                        <input type="number" id="commissionRate" placeholder="e.g. 11" min="0" max="100" step="0.1" class="input-highlight" value="11">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Ride Details Card - Sirf Distance aur Fare -->
+        <div class="card" id="rideCard">
+            <div class="card-header">
+                <div class="card-icon ride-icon"><i class="fas fa-road"></i></div>
+                <h3>📏 Ride Details</h3>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>🛣️ Distance (KM)</label>
+                    <div class="input-with-icon">
+                        <i class="fas fa-route input-icon"></i>
+                        <input type="number" id="distance" placeholder="Customer ne kitne KM safar kiya" min="0.1" step="0.1">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>💵 Ride Fare (Customer Pays)</label>
+                    <div class="input-with-icon">
+                        <i class="fas fa-money-bill-wave input-icon"></i>
+                        <input type="number" id="rideFare" placeholder="InDrive ne kitna fare bataya" min="1" step="1">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Calculate Button -->
+        <button class="btn btn-calculate" onclick="calculateProfit()" id="calculateBtn">
+            <i class="fas fa-calculator"></i> Hisaab Lagao • Calculate Profit
+        </button>
+
+        <!-- Results Card (Hidden initially) -->
+        <div class="card results-card" id="resultsCard">
+            <div class="card-header">
+                <div class="card-icon result-icon" id="resultIcon"><i class="fas fa-chart-pie"></i></div>
+                <h3 id="resultTitle">📊 Ride Ka Hisaab</h3>
+            </div>
+            <div id="resultsBody">
+                <!-- Dynamically filled -->
+            </div>
+            <div id="verdictArea"></div>
+        </div>
+
+        <!-- Clear All Data -->
+        <div class="clear-section">
+            <button class="btn btn-outline" onclick="clearAllData()" id="clearBtn">
+                <i class="fas fa-trash-alt"></i> Clear All Data • Sab Data Hatao
+            </button>
+        </div>
+
+        <!-- Fuel Info Note -->
+        <div class="fuel-info-note">
+            <i class="fas fa-info-circle"></i>
+            ⛽ Fuel cost aapki bike average ke hisaab se ride ki distance par calculate hoti hai
+        </div>
+
+        <!-- Footer -->
+        <footer class="app-footer">
+            <strong>Ride Profit Calculator</strong> v2.1
+            <span class="footer-dot"></span>
+            © 2026 <strong>ALQAAB Tech</strong> by ALQAAB-Hub | Shahbaz Ali
+            <br>Designed with ❤️ for Pakistani Riders
+        </footer>
+    </div>
+
+    <!-- Toast Notification -->
+    <div class="toast" id="toast"></div>
+
+    <script>
+        (function() {
+            // ─────── DOM Elements ─────────────────
+            const bikeAvgInput = document.getElementById('bikeAverage');
+            const petrolPriceInput = document.getElementById('petrolPrice');
+            const commissionRateInput = document.getElementById('commissionRate');
+            const distanceInput = document.getElementById('distance');
+            const rideFareInput = document.getElementById('rideFare');
+            const resultsCard = document.getElementById('resultsCard');
+            const resultsBody = document.getElementById('resultsBody');
+            const verdictArea = document.getElementById('verdictArea');
+            const resultIcon = document.getElementById('resultIcon');
+            const resultTitle = document.getElementById('resultTitle');
+            const toast = document.getElementById('toast');
+            const installBanner = document.getElementById('installBanner');
+
+            // ─────── LocalStorage Keys ────────────
+            const STORAGE_KEYS = {
+                bikeAverage: 'rpc_v3_bikeAverage',
+                petrolPrice: 'rpc_v3_petrolPrice',
+                commissionRate: 'rpc_v3_commissionRate',
+            };
+
+            // ─────── PWA Install Prompt ──────────
+            let deferredPrompt = null;
+
+            window.addEventListener('beforeinstallprompt', (e) => {
+                e.preventDefault();
+                deferredPrompt = e;
+                installBanner.classList.add('show');
+            });
+
+            window.installPWA = function() {
+                if (deferredPrompt) {
+                    deferredPrompt.prompt();
+                    deferredPrompt.userChoice.then((choiceResult) => {
+                        if (choiceResult.outcome === 'accepted') {
+                            showToast('✅ App install ho rahi hai...');
+                            installBanner.classList.remove('show');
+                        } else {
+                            showToast('ℹ️ App install cancel ki gayi');
+                        }
+                        deferredPrompt = null;
+                    });
+                } else {
+                    showToast('ℹ️ App already installed hai ya abhi available nahi');
+                    installBanner.classList.remove('show');
+                }
+            };
+
+            window.addEventListener('appinstalled', () => {
+                installBanner.classList.remove('show');
+                deferredPrompt = null;
+                showToast('🎉 App successfully installed!');
+            });
+
+            // ─────── Toast Function ───────────────
+            let toastTimer;
+
+            function showToast(message) {
+                clearTimeout(toastTimer);
+                toast.textContent = message;
+                toast.classList.add('show');
+                toastTimer = setTimeout(() => {
+                    toast.classList.remove('show');
+                }, 2200);
+            }
+
+            // ─────── Load Saved Settings ──────────
+            function loadSettings() {
+                const savedAvg = localStorage.getItem(STORAGE_KEYS.bikeAverage);
+                const savedPrice = localStorage.getItem(STORAGE_KEYS.petrolPrice);
+                const savedCommission = localStorage.getItem(STORAGE_KEYS.commissionRate);
+
+                if (savedAvg !== null && !isNaN(savedAvg) && parseFloat(savedAvg) > 0) {
+                    bikeAvgInput.value = parseFloat(savedAvg);
+                }
+                if (savedPrice !== null && !isNaN(savedPrice) && parseFloat(savedPrice) > 0) {
+                    petrolPriceInput.value = parseFloat(savedPrice);
+                }
+                if (savedCommission !== null && !isNaN(savedCommission) && parseFloat(savedCommission) >= 0) {
+                    commissionRateInput.value = parseFloat(savedCommission);
+                } else if (savedCommission === null) {
+                    // Default 11% agar kuch save nahi hai
+                    commissionRateInput.value = 11;
+                }
+
+                if (savedAvg !== null || savedPrice !== null || savedCommission !== null) {
+                    console.log('✅ Saved settings loaded from localStorage');
+                }
+            }
+
+            // ─────── Save Settings ────────────────
+            function saveSetting(key, value) {
+                if (value !== null && value !== '' && !isNaN(value) && parseFloat(value) >= 0) {
+                    localStorage.setItem(key, parseFloat(value));
+                }
+            }
+
+            // ─────── Auto-save on change ──────────
+            function setupAutoSave(inputElement, storageKey, successMsg) {
+                inputElement.addEventListener('change', function() {
+                    const val = parseFloat(this.value);
+                    if (!isNaN(val) && val >= 0) {
+                        saveSetting(storageKey, val);
+                        showToast(successMsg);
+                    }
+                });
+                inputElement.addEventListener('keydown', function(e) {
+                    if (e.key === 'Enter') {
+                        this.blur();
+                        const val = parseFloat(this.value);
+                        if (!isNaN(val) && val >= 0) {
+                            saveSetting(storageKey, val);
+                            showToast(successMsg);
+                        }
+                    }
+                });
+            }
+
+            setupAutoSave(bikeAvgInput, STORAGE_KEYS.bikeAverage, '✅ Bike Average saved!');
+            setupAutoSave(petrolPriceInput, STORAGE_KEYS.petrolPrice, '✅ Petrol Price saved!');
+            setupAutoSave(commissionRateInput, STORAGE_KEYS.commissionRate, '✅ Commission Rate saved!');
+
+            // ─────── Calculate Profit ─────────────
+            window.calculateProfit = function() {
+                const bikeAverage = parseFloat(bikeAvgInput.value);
+                const petrolPrice = parseFloat(petrolPriceInput.value);
+                const commissionRate = parseFloat(commissionRateInput.value);
+                const distance = parseFloat(distanceInput.value);
+                const rideFare = parseFloat(rideFareInput.value);
+
+                // ── Validation ────────────────────
+                const errors = [];
+                if (isNaN(bikeAverage) || bikeAverage <= 0) errors.push('Bike Average (KM/L)');
+                if (isNaN(petrolPrice) || petrolPrice <= 0) errors.push('Petrol Price');
+                if (isNaN(commissionRate) || commissionRate < 0) errors.push('Commission Rate (%)');
+                if (isNaN(distance) || distance <= 0) errors.push('Distance (KM)');
+                if (isNaN(rideFare) || rideFare <= 0) errors.push('Ride Fare');
+
+                if (errors.length > 0) {
+                    showToast('⚠️ Please fill: ' + errors.join(', '));
+                    if (resultsCard.classList.contains('show')) {
+                        resultsCard.style.animation = 'none';
+                        resultsCard.offsetHeight;
+                        resultsCard.style.animation = 'shake 0.5s ease';
+                    }
+                    [bikeAvgInput, petrolPriceInput, commissionRateInput, distanceInput, rideFareInput].forEach(inp => {
+                        if (inp === commissionRateInput) {
+                            if (isNaN(parseFloat(inp.value)) || parseFloat(inp.value) < 0) {
+                                inp.style.borderColor = '#EF4444';
+                                inp.style.backgroundColor = '#FFF5F5';
+                                setTimeout(() => {
+                                    inp.style.borderColor = '';
+                                    inp.style.backgroundColor = '';
+                                }, 2000);
+                            }
+                        } else if (isNaN(parseFloat(inp.value)) || parseFloat(inp.value) <= 0) {
+                            inp.style.borderColor = '#EF4444';
+                            inp.style.backgroundColor = '#FFF5F5';
+                            setTimeout(() => {
+                                inp.style.borderColor = '';
+                                inp.style.backgroundColor = '';
+                            }, 2000);
+                        }
+                    });
+                    return;
+                }
+
+                // Save all settings on calculate
+                saveSetting(STORAGE_KEYS.bikeAverage, bikeAverage);
+                saveSetting(STORAGE_KEYS.petrolPrice, petrolPrice);
+                saveSetting(STORAGE_KEYS.commissionRate, commissionRate);
+
+                // ── Calculations ──────────────────
+                const fuelCost = (distance / bikeAverage) * petrolPrice;
+                const commission = rideFare * (commissionRate / 100);
+                const driverEarning = rideFare - commission;
+                const netProfit = driverEarning - fuelCost;
+                const isProfitable = netProfit > 0;
+                const profitPerKM = netProfit / distance;
+
+                // ── Format currency ───────────────
+                const formatPKR = (val) => {
+                    return 'PKR ' + Math.abs(val).toLocaleString('en-PK', {
+                        minimumFractionDigits: 2,
+                        maximumFractionDigits: 2
+                    });
+                };
+
+                // ── Build Results HTML ─────────────
+                let rowsHTML = '';
+
+                // 1. Total Fare
+                rowsHTML += `
+                <div class="result-row">
+                    <span class="result-label"><i class="fas fa-receipt" style="color:#6366F1;"></i> Total Fare (Customer Pays)</span>
+                    <span class="result-value" style="color:#4F46E5;">${formatPKR(rideFare)}</span>
+                </div>`;
+
+                // 2. Fuel Cost
+                rowsHTML += `
+                <div class="result-row">
+                    <span class="result-label"><i class="fas fa-gas-pump" style="color:#F59E0B;"></i> Fuel Cost</span>
+                    <span class="result-value">${formatPKR(fuelCost)}</span>
+                </div>`;
+
+                // 3. InDrive Commission (user-set %)
+                rowsHTML += `
+                <div class="result-row">
+                    <span class="result-label"><i class="fas fa-percent" style="color:#8B5CF6;"></i> InDrive Commission (${commissionRate}%)</span>
+                    <span class="result-value" style="color:#8B5CF6;">${formatPKR(commission)}</span>
+                </div>`;
+
+                // 4. Net Profit / Loss (highlighted)
+                const profitSign = isProfitable ? '+' : (Math.abs(netProfit) < 0.01 ? '' : '-');
+                const profitClass = isProfitable ? 'positive' : (Math.abs(netProfit) < 0.01 ? '' : 'negative');
+                rowsHTML += `
+                <div class="result-row net-profit-highlight">
+                    <span class="result-label">
+                        <i class="fas fa-chart-line" style="color:${isProfitable ? '#10B981' : (Math.abs(netProfit) < 0.01 ? '#F59E0B' : '#EF4444')};"></i>
+                        <strong>Net Profit / Loss</strong>
+                    </span>
+                    <span class="result-value ${profitClass}" style="font-size:1.2rem; font-weight:800;">
+                        ${isProfitable ? '+' : (Math.abs(netProfit) < 0.01 ? '' : '-')}${formatPKR(netProfit)}
+                    </span>
+                </div>`;
+
+                // 5. Per KM Earning (normal size)
+                const perKmSign = profitPerKM >= 0 ? '+' : '-';
+                const perKmClass = profitPerKM >= 0 ? 'positive' : 'negative';
+                rowsHTML += `
+                <div class="result-row per-km-row">
+                    <span class="result-label"><i class="fas fa-tag" style="color:#9CA3AF;"></i> Per KM Earning</span>
+                    <span class="result-value ${perKmClass}">
+                        ${perKmSign}${formatPKR(profitPerKM)} / KM
+                    </span>
+                </div>`;
+
+                resultsBody.innerHTML = rowsHTML;
+
+                // ── Verdict ───────────────────────
+                if (isProfitable && netProfit > 0.5) {
+                    verdictArea.innerHTML = `
+                    <div class="result-verdict profit-verdict">
+                        <span class="verdict-emoji">🟢🎉</span>
+                        <strong>Fayde Ki Ride Hai! ✅</strong><br>
+                        <span style="font-size:0.9rem;font-weight:500;">Mashallah, is ride mein <strong>${formatPKR(netProfit)}</strong> ka faida hua!</span>
+                    </div>`;
+                    resultsCard.className = 'card results-card show profit';
+                    resultIcon.innerHTML = '<i class="fas fa-check-circle"></i>';
+                    resultIcon.style.background = '#ECFDF5';
+                    resultIcon.style.color = '#10B981';
+                    resultTitle.textContent = '📊 Fayde Ki Ride • Profit Report';
+                } else if (Math.abs(netProfit) < 0.5) {
+                    verdictArea.innerHTML = `
+                    <div class="result-verdict" style="background:#FFFBEB;color:#92400E;border:2px solid #FCD34D;">
+                        <span class="verdict-emoji">🟡😐</span>
+                        <strong>Barabar Ki Ride • Break Even</strong><br>
+                        <span style="font-size:0.9rem;font-weight:500;">Na faida, na nuqsan. Exactly barabar rahi ye ride.</span>
+                    </div>`;
+                    resultsCard.className = 'card results-card show';
+                    resultsCard.style.borderLeft = '5px solid #F59E0B';
+                    resultIcon.innerHTML = '<i class="fas fa-equals"></i>';
+                    resultIcon.style.background = '#FFFBEB';
+                    resultIcon.style.color = '#F59E0B';
+                    resultTitle.textContent = '📊 Barabar Ride • Break Even';
+                } else {
+                    verdictArea.innerHTML = `
+                    <div class="result-verdict loss-verdict">
+                        <span class="verdict-emoji">🔴😞</span>
+                        <strong>Nuqsan Ki Ride Hai! ❌</strong><br>
+                        <span style="font-size:0.9rem;font-weight:500;">Afsos, is ride mein <strong>${formatPKR(netProfit)}</strong> ka nuqsan hua. Soch samajh kar chalo!</span>
+                    </div>`;
+                    resultsCard.className = 'card results-card show loss';
+                    resultIcon.innerHTML = '<i class="fas fa-exclamation-triangle"></i>';
+                    resultIcon.style.background = '#FEF2F2';
+                    resultIcon.style.color = '#EF4444';
+                    resultTitle.textContent = '📊 Nuqsan Ki Ride • Loss Report';
+                }
+
+                // Show & scroll
+                resultsCard.classList.add('show');
+                resultsCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+
+                resultsCard.style.animation = 'none';
+                resultsCard.offsetHeight;
+                resultsCard.style.animation = 'fadeSlideIn 0.4s ease-out';
+
+                if (isProfitable && netProfit > 0.5) {
+                    showToast('🟢 Fayde ki ride! +' + formatPKR(netProfit));
+                } else if (Math.abs(netProfit) < 0.5) {
+                    showToast('🟡 Barabar ride rahi!');
+                } else {
+                    showToast('🔴 Nuqsan ki ride! ' + formatPKR(netProfit));
+                }
+            };
+
+            // ─────── Clear All Data ──────────────
+            window.clearAllData = function() {
+                const confirmClear = confirm(
+                    '⚠️ Kya aap waqai sab data hataana chahte hain?\n\n' +
+                    'Ye clear hoga:\n' +
+                    '• Bike Average\n' +
+                    '• Petrol Price\n' +
+                    '• Commission Rate\n' +
+                    '• Sab input fields\n' +
+                    '• Calculation Results\n\n' +
+                    'Ye action undo nahi ho sakta!\n\n' +
+                    'OK dabayein clear karne ke liye, Cancel dabayein rukne ke liye.'
+                );
+
+                if (!confirmClear) return;
+
+                localStorage.removeItem(STORAGE_KEYS.bikeAverage);
+                localStorage.removeItem(STORAGE_KEYS.petrolPrice);
+                localStorage.removeItem(STORAGE_KEYS.commissionRate);
+
+                bikeAvgInput.value = '';
+                petrolPriceInput.value = '';
+                commissionRateInput.value = '11'; // Reset to default 11%
+                distanceInput.value = '';
+                rideFareInput.value = '';
+
+                resultsCard.classList.remove('show', 'profit', 'loss');
+                resultsCard.style.borderLeft = '';
+                resultsBody.innerHTML = '';
+                verdictArea.innerHTML = '';
+                resultIcon.className = 'card-icon result-icon';
+                resultIcon.innerHTML = '<i class="fas fa-chart-pie"></i>';
+                resultIcon.style.background = '#ECFDF5';
+                resultIcon.style.color = '#10B981';
+                resultTitle.textContent = '📊 Ride Ka Hisaab';
+
+                [bikeAvgInput, petrolPriceInput, commissionRateInput, distanceInput, rideFareInput].forEach(inp => {
+                    inp.style.borderColor = '';
+                    inp.style.backgroundColor = '';
+                });
+
+                showToast('🗑️ Sab data clear ho gaya!');
+            };
+
+            // ─────── Enter key navigation ─────────
+            distanceInput.addEventListener('keydown', function(e) {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    rideFareInput.focus();
+                }
+            });
+
+            rideFareInput.addEventListener('keydown', function(e) {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    calculateProfit();
+                }
+            });
+
+            // ─────── Initialize ──────────────────
+            function init() {
+                loadSettings();
+                // Ensure commission has a default value
+                if (!commissionRateInput.value || isNaN(parseFloat(commissionRateInput.value))) {
+                    commissionRateInput.value = 11;
+                }
+                const hasSettings = localStorage.getItem(STORAGE_KEYS.bikeAverage) !== null ||
+                    localStorage.getItem(STORAGE_KEYS.petrolPrice) !== null ||
+                    localStorage.getItem(STORAGE_KEYS.commissionRate) !== null;
+                if (hasSettings) {
+                    console.log('📂 Saved settings ready — bike average, petrol price & commission rate loaded.');
+                }
+                if (!bikeAvgInput.value) {
+                    setTimeout(() => bikeAvgInput.focus(), 400);
+                }
+            }
+
+            // ─────── Shake animation ─────────────
+            const shakeStyle = document.createElement('style');
+            shakeStyle.textContent = `
+                @keyframes shake {
+                    0%, 100% { transform: translateX(0); }
+                    20% { transform: translateX(-6px); }
+                    40% { transform: translateX(6px); }
+                    60% { transform: translateX(-4px); }
+                    80% { transform: translateX(4px); }
+                }
+            `;
+            document.head.appendChild(shakeStyle);
+
+            // ─────── Service Worker Registration ──
+            if ('serviceWorker' in navigator) {
+                navigator.serviceWorker.register('sw.js')
+                    .then(reg => console.log('✅ Service Worker registered:', reg.scope))
+                    .catch(err => console.log('⚠️ Service Worker registration failed:', err));
+            }
+
+            init();
+            console.log('🛵 Ride Profit Calculator v2.1 ready!');
+            console.log('📌 Settings: Bike Average, Petrol Price aur Commission Rate localStorage mein save hote hain.');
+            console.log('📲 PWA ready — app install kar sakte hain!');
+        })();
+    </script>
+</body>
+</html>

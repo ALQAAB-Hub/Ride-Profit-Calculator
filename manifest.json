@@ -1,0 +1,29 @@
+{
+  "name": "Ride Profit Calculator",
+  "short_name": "Ride Profit",
+  "description": "InDrive Style - Fayde ya Nuqsan ka Hisaab • Bike Ride Profit Calculator",
+  "start_url": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#FFFAF7",
+  "theme_color": "#FF5A1F",
+  "lang": "ur-PK",
+  "dir": "ltr",
+  "scope": "./",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "categories": ["finance", "utilities", "travel"],
+  "prefer_related_applications": false
+}
